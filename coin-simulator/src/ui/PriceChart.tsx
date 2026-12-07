@@ -15,6 +15,7 @@ import {
 } from 'lightweight-charts';
 import { useEffect, useRef } from 'react';
 import { useSimStore, visibleCandles } from '@/store/simulator';
+import { krwAxisFormat } from './format';
 
 const UP = '#f04452';
 const DOWN = '#3b82f6';
@@ -52,6 +53,7 @@ export function PriceChart() {
       borderDownColor: DOWN,
       wickUpColor: UP,
       wickDownColor: DOWN,
+      priceFormat: krwAxisFormat,
     });
     chartRef.current = chart;
     seriesRef.current = series;
