@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 현재 상태
+
+- 빌드, 린트, 테스트 도구와 소스 코드가 아직 없습니다. 실행이나 테스트 명령은 정의되어 있지 않으므로 추측해서 실행하지 마세요.
+- 저장소의 실제 내용은 Markdown 문서와 텍스트 파일입니다.
+- Cursor, Copilot, Codex, Gemini 설정 파일은 없습니다.
+
+## 저장소가 다루는 두 주제
+
+같은 저장소에 성격이 다른 두 주제의 문서가 섞여 있습니다. 작업 전에 어느 프로젝트를 가리키는지 확인하세요.
+
+1. **개발자 티셔츠 쇼핑몰** (`README.txt`, `F-list.md`, `T-list.md`, `cart.md`, `detail-page.md`, `like.md`)
+   - 기능 명세: 티셔츠 올리기, 구매, 장바구니 담기, 디테일 페이지, 좋아요·싫어요
+   - 상품 예시: `T-list.md`의 GitHub 티셔츠, 파이썬 티셔츠
+   - 이 명세에 대응하는 구현 코드는 저장소에 없습니다.
+
+2. **코인 트레이딩 시뮬레이터** (`docs/project-overview.md`, `TECH_STACK.md`)
+   - 과거 시세를 리플레이하며 가상 자산으로 매매하는 학습용 프로젝트입니다.
+   - 구현 전 단계이며, MVP 범위와 기술 스택이 정의되어 있습니다.
+
+## 시뮬레이터 설계 기준 (구현 시 따를 것)
+
+기술 스택은 `TECH_STACK.md`, 범위와 규칙은 `docs/project-overview.md`에 정리되어 있습니다.
+
+- **구조**: 백엔드 없는 정적 웹앱입니다. TypeScript, Vite, React, Zustand, Lightweight Charts, Tailwind CSS, Vitest, Playwright, IndexedDB(Dexie.js)를 사용합니다.
+- **체결 엔진 분리**: 체결, 수수료, 손익, 보호 주문 로직은 `engine/`에 UI와 분리된 순수 TypeScript로 둡니다. React에 의존하지 않아야 합니다.
+- **체결 규칙** (`docs/project-overview.md`의 "MVP 체결 규칙"과 같아야 함):
+  - 시장가는 현재 봉의 종가에 체결합니다.
+  - 지정가는 봉의 고가·저가가 가격에 닿을 때 체결합니다.
+  - 한 봉에서 손절과 익절이 동시에 닿으면 손절을 우선합니다.
+  - 수수료는 0.05%이며, 매수 수수료는 평균 단가에 포함합니다.
+  - 현물 롱 포지션만 지원합니다.
+- **리플레이 원칙**: 현재 리플레이 시점 이후의 데이터는 차트와 화면에 노출하지 않습니다.
+- **색상 관례**: 상승은 빨강, 하락은 파랑입니다.
+- **HTML 프로토타입**: 대시보드 프로토타입은 저장소 밖에 게시되어 있으며 참고용입니다. 링크는 `docs/project-overview.md` 6장에 있습니다.
+
+## 작업 규칙
+
+- 작업 브랜치는 `claude/upbeat-rubin-coh3sj`입니다. 다른 브랜치에 푸시하지 마세요.
+- 계획 문서는 `docs/` 아래에 두고, 기술 스택 문서만 루트의 `TECH_STACK.md`에 둡니다.
+- 골격 코드가 생기면 실제 빌드, 린트, 테스트 명령을 이 파일에 추가하세요. 그 전에는 명령을 적지 않습니다.
