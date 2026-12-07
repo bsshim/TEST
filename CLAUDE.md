@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 현재 상태
 
-- 빌드, 린트, 테스트 도구와 소스 코드가 아직 없습니다. 실행이나 테스트 명령은 정의되어 있지 않으므로 추측해서 실행하지 마세요.
-- 저장소의 실제 내용은 Markdown 문서와 텍스트 파일입니다.
+- 저장소 루트의 명세와 문서 외에, `coin-simulator/`에 Next.js 앱 골격이 있습니다. 시뮬레이터 본체는 아직 구현 전입니다.
+- 쇼핑몰 프로젝트에는 아직 빌드, 린트, 테스트 도구와 소스 코드가 없습니다.
 - Cursor, Copilot, Codex, Gemini 설정 파일은 없습니다.
 
 ## 저장소가 다루는 두 주제
@@ -25,7 +25,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 기술 스택은 `TECH_STACK.md`, 범위와 규칙은 `docs/project-overview.md`에 정리되어 있습니다.
 
-- **구조**: 백엔드 없는 정적 웹앱입니다. TypeScript, Vite, React, Zustand, Lightweight Charts, Tailwind CSS, Vitest, Playwright, IndexedDB(Dexie.js)를 사용합니다.
+- **구조**: 백엔드 없는 정적 웹앱입니다. Next.js(App Router), TypeScript, React, Zustand, Lightweight Charts, Tailwind CSS, Vitest, Playwright, IndexedDB(Dexie.js)를 사용합니다. 앱 위치는 `coin-simulator/`이며 `src/app`, `src/` 아래에 코드를 둡니다.
 - **체결 엔진 분리**: 체결, 수수료, 손익, 보호 주문 로직은 `engine/`에 UI와 분리된 순수 TypeScript로 둡니다. React에 의존하지 않아야 합니다.
 - **체결 규칙** (`docs/project-overview.md`의 "MVP 체결 규칙"과 같아야 함):
   - 시장가는 현재 봉의 종가에 체결합니다.
@@ -41,4 +41,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 작업 브랜치는 `claude/upbeat-rubin-coh3sj`입니다. 다른 브랜치에 푸시하지 마세요.
 - 계획 문서는 `docs/` 아래에 두고, 기술 스택 문서만 루트의 `TECH_STACK.md`에 둡니다.
-- 골격 코드가 생기면 실제 빌드, 린트, 테스트 명령을 이 파일에 추가하세요. 그 전에는 명령을 적지 않습니다.
+## 시뮬레이터 명령 (`coin-simulator/`에서 실행)
+
+- 의존성 설치: `npm install`
+- 개발 서버: `npm run dev`
+- 프로덕션 빌드: `npm run build`
+- 실행: `npm run start` (빌드 후)
+- 린트: `npm run lint`
+- 단위 테스트, E2E 테스트: 아직 설정되지 않았습니다. Vitest, Playwright를 추가하면 이 목록에 명령을 적으세요.
