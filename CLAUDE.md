@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 현재 상태
 
-- 저장소 루트의 명세와 문서 외에, `coin-simulator/`에 Next.js 앱 골격이 있습니다. 시뮬레이터 본체는 아직 구현 전입니다.
+- 저장소 루트의 명세와 문서 외에, `coin-simulator/`에 Next.js 앱 골격과 체결 엔진(`src/engine/`) 및 단위 테스트가 있습니다. UI와 리플레이 화면은 아직 없습니다.
 - 쇼핑몰 프로젝트에는 아직 빌드, 린트, 테스트 도구와 소스 코드가 없습니다.
 - Cursor, Copilot, Codex, Gemini 설정 파일은 없습니다.
 
@@ -48,4 +48,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 프로덕션 빌드: `npm run build`
 - 실행: `npm run start` (빌드 후)
 - 린트: `npm run lint`
-- 단위 테스트, E2E 테스트: 아직 설정되지 않았습니다. Vitest, Playwright를 추가하면 이 목록에 명령을 적으세요.
+- 단위 테스트 전체: `npm run test` (Vitest, `coin-simulator/tests/`)
+- 단위 테스트 하나만: `npx vitest run tests/engine.test.ts -t "지정가"`
+- E2E 테스트: 아직 설정되지 않았습니다. Playwright를 추가하면 이 목록에 명령을 적으세요.
+
+## 체결 엔진 (`coin-simulator/src/engine/`)
+
+- `types.ts`: 계좌, 주문, 체결 타입. `constants.ts`: 수수료율(0.05%)과 허용 오차.
+- `account.ts`: `executeFill`이 모든 체결의 단일 입구입니다. 잔고와 평균 단가, 실현 손익은 여기서만 바뀝니다.
+- `orders.ts`: 시장가, 지정가 등록(대기 중 주문이 쓰는 현금·수량 제외), 취소, 손절·익절 설정.
+- `matching.ts`: `advance(acc, candle, idx)`가 한 봉을 진행합니다. 보호 주문을 먼저 보고, 그다음 지정가를 등록 순서대로 판정합니다.
+- 모든 함수는 계좌를 바꾸지 않고 새 객체를 반환합니다. 엔진에는 React나 브라우저 API를 쓰지 않습니다.
