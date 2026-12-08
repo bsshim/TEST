@@ -58,4 +58,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `account.ts`: `executeFill`이 모든 체결의 단일 입구입니다. 잔고와 평균 단가, 실현 손익은 여기서만 바뀝니다.
 - `orders.ts`: 시장가, 지정가 등록(대기 중 주문이 쓰는 현금·수량 제외), 취소, 손절·익절 설정.
 - `matching.ts`: `advance(acc, candle, idx)`가 한 봉을 진행합니다. 보호 주문을 먼저 보고, 그다음 지정가를 등록 순서대로 판정합니다.
+- `indicators.ts`: `sma`, `ema`, `rsi`. 인덱스 i의 값은 `values[0..i]`만 사용하므로(미래 데이터 차단), 리플레이 시점까지의 종가만 넘기세요. 계산 전 구간은 `null`입니다.
+- `metrics.ts`: `summarize`가 총수익률, 최대 낙폭, 승률, 손익비를 계산합니다. 포지션을 열어 전량 청산할 때까지를 한 거래로 셉니다.
 - 모든 함수는 계좌를 바꾸지 않고 새 객체를 반환합니다. 엔진에는 React나 브라우저 API를 쓰지 않습니다.

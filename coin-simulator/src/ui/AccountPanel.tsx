@@ -96,8 +96,8 @@ export function AccountPanel() {
         {account.fills.length === 0 ? (
           <p className="text-sm text-muted">체결 내역이 없습니다.</p>
         ) : (
-          <div className="max-h-64 overflow-y-auto">
-            <table className="w-full text-sm tabular-nums">
+          <div className="max-h-64 overflow-auto">
+            <table className="w-full min-w-[460px] text-sm tabular-nums">
               <thead className="sticky top-0 bg-panel text-muted">
                 <tr>
                   <th className="text-left font-medium">시각</th>

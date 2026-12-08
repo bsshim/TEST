@@ -47,7 +47,7 @@ export function OrderPanel() {
     protect(stop ? Number(stop) : null, take ? Number(take) : null);
 
   const inputClass =
-    'w-full rounded-md border border-line bg-bg px-2 py-1.5 text-right tabular-nums outline-none focus:border-accent';
+    'rounded-md border border-line bg-bg px-2 py-1.5 text-right tabular-nums outline-none focus:border-accent';
 
   return (
     <div className="flex flex-col gap-3">
@@ -66,7 +66,7 @@ export function OrderPanel() {
         </button>
       </div>
 
-      <label className="flex items-center justify-between gap-2 text-sm text-muted">
+      <label className="flex items-center justify-between gap-2 whitespace-nowrap text-sm text-muted">
         주문 유형
         <select
           className="w-36 rounded-md border border-line bg-bg px-2 py-1.5 text-text"
@@ -79,7 +79,7 @@ export function OrderPanel() {
       </label>
 
       {type === 'LIMIT' && (
-        <label className="flex items-center justify-between gap-2 text-sm text-muted">
+        <label className="flex items-center justify-between gap-2 whitespace-nowrap text-sm text-muted">
           지정가 (KRW)
           <input
             className={`${inputClass} w-36`}
@@ -92,7 +92,7 @@ export function OrderPanel() {
         </label>
       )}
 
-      <label className="flex items-center justify-between gap-2 text-sm text-muted">
+      <label className="flex items-center justify-between gap-2 whitespace-nowrap text-sm text-muted">
         수량 (BTC)
         <input
           className={`${inputClass} w-36`}
@@ -129,11 +129,11 @@ export function OrderPanel() {
 
       <div className="mt-2 border-t border-line pt-3">
         <h4 className="mb-2 text-sm font-semibold text-muted">손절·익절 (보유 포지션)</h4>
-        <label className="mb-2 flex items-center justify-between gap-2 text-sm text-muted">
+        <label className="mb-2 flex items-center justify-between gap-2 whitespace-nowrap text-sm text-muted">
           손절가 (KRW)
           <input className={`${inputClass} w-36`} type="number" step={1000} value={stop} onChange={(e) => setStop(e.target.value)} />
         </label>
-        <label className="mb-2 flex items-center justify-between gap-2 text-sm text-muted">
+        <label className="mb-2 flex items-center justify-between gap-2 whitespace-nowrap text-sm text-muted">
           익절가 (KRW)
           <input className={`${inputClass} w-36`} type="number" step={1000} value={take} onChange={(e) => setTake(e.target.value)} />
         </label>

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { SPEEDS, useSimStore } from '@/store/simulator';
 import { AccountPanel } from './AccountPanel';
 import { EquityChart } from './EquityChart';
+import { MetricsPanel } from './MetricsPanel';
 import { OrderPanel } from './OrderPanel';
 import { PriceChart } from './PriceChart';
 import { fmtKrw, fmtTime, toneClass, fmtSigned } from './format';
@@ -37,8 +38,8 @@ export function Dashboard() {
   return (
     <div className="min-h-screen bg-bg text-text">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-panel px-4 py-3">
-        <div className="flex items-baseline gap-4">
-          <span className="font-extrabold tracking-wide">COIN SIM</span>
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span className="whitespace-nowrap font-extrabold tracking-wide">COIN SIM</span>
           <span className="font-semibold">BTC/KRW</span>
           <span className="rounded border border-line px-1.5 text-xs text-muted">1H</span>
           <span className="text-xl font-bold tabular-nums">{fmtKrw(price)}</span>
@@ -66,8 +67,12 @@ export function Dashboard() {
         </div>
       </header>
 
+      {/*
+        좁은 화면에서는 차트 → 주문 → 지표·계좌 순서로 쌓고,
+        넓은 화면(xl)에서는 왼쪽에 차트와 지표, 오른쪽에 주문 패널을 둡니다.
+      */}
       <main className="mx-auto grid max-w-[1400px] grid-cols-1 gap-3 p-3 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-3 max-xl:order-1 xl:col-start-1 xl:row-start-1">
           <section className="card">
             <h2 className="card-title">가격 차트 (BTC/KRW 1H)</h2>
             <PriceChart />
@@ -77,17 +82,24 @@ export function Dashboard() {
             <h2 className="card-title">자산 곡선 (시작 자산 10,000,000 KRW)</h2>
             <EquityChart />
           </section>
-          <section className="card">
-            <AccountPanel />
-          </section>
         </div>
 
-        <aside className="flex flex-col gap-3">
+        <aside className="flex flex-col gap-3 max-xl:order-2 xl:col-start-2 xl:row-span-2 xl:row-start-1">
           <section className="card">
             <h2 className="card-title">주문</h2>
             <OrderPanel />
           </section>
         </aside>
+
+        <div className="flex min-w-0 flex-col gap-3 max-xl:order-3 xl:col-start-1 xl:row-start-2">
+          <section className="card">
+            <h2 className="card-title">성과 지표</h2>
+            <MetricsPanel />
+          </section>
+          <section className="card">
+            <AccountPanel />
+          </section>
+        </div>
       </main>
 
       <footer className="px-4 pb-6 text-center text-xs text-muted">
