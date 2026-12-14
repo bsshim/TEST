@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 현재 상태
 
-- 저장소 루트의 명세와 문서 외에, `coin-simulator/`에 Next.js 앱 골격과 체결 엔진(`src/engine/`) 및 단위 테스트가 있습니다. 대시보드 UI(리플레이, 주문, 지표, 전략 실행)가 구현되어 있습니다. Playwright E2E와 IndexedDB 저장은 아직 없습니다.
+- 저장소 루트의 명세와 문서 외에, `coin-simulator/`에 Next.js 앱 골격과 체결 엔진(`src/engine/`) 및 단위 테스트가 있습니다. 대시보드 UI(리플레이, 주문, 지표, 전략 실행)가 구현되어 있습니다. IndexedDB 저장은 아직 없습니다.
 - 쇼핑몰 프로젝트에는 아직 빌드, 린트, 테스트 도구와 소스 코드가 없습니다.
 - Cursor, Copilot, Codex, Gemini 설정 파일은 없습니다.
 
@@ -50,7 +50,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 린트: `npm run lint`
 - 단위 테스트 전체: `npm run test` (Vitest, `coin-simulator/tests/`)
 - 단위 테스트 하나만: `npx vitest run tests/engine.test.ts -t "지정가"`
-- E2E 테스트: 아직 설정되지 않았습니다. Playwright를 추가하면 이 목록에 명령을 적으세요.
+- E2E 테스트: `npm run e2e` (Playwright, `coin-simulator/e2e/`, 데스크톱·모바일 두 뷰포트, 개발 서버를 3100 포트로 자동 실행). 사전 설치된 Chromium을 쓰려면 `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`를 지정합니다. 배포 워크플로(`pages.yml`)에는 아직 포함하지 않았습니다.
 
 ## 체결 엔진 (`coin-simulator/src/engine/`)
 

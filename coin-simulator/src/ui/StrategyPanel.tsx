@@ -45,6 +45,7 @@ export function StrategyPanel() {
               {p.label}
               <input
                 type="number"
+                aria-label={p.label}
                 min={p.min}
                 max={p.max}
                 step={p.step}
