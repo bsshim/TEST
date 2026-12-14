@@ -2,14 +2,22 @@ import { create } from 'zustand';
 import { generateCandles } from '@/data/candles';
 import {
   advance,
+  buyAndHoldPct,
   cancelOrder,
   createAccount,
+  createStrategy,
+  defaultParams,
   equity,
+  findStrategy,
   placeLimitOrder,
   placeMarketOrder,
+  runBacktest,
+  runStrategyBar,
   setProtection,
   type Account,
   type Candle,
+  type ExecutedAction,
+  type PerformanceMetrics,
   type RejectReason,
   type Result,
   type Side,
@@ -39,6 +47,27 @@ const REASON_TEXT: Record<RejectReason, string> = {
   ORDER_NOT_FOUND: '주문을 찾을 수 없습니다.',
 };
 
+/** 전체 구간 백테스트 결과. 리플레이와는 별개로, 미래 구간까지 한 번에 계산한 값입니다. */
+export interface BacktestView {
+  strategyName: string;
+  startIdx: number;
+  endIdx: number;
+  metrics: PerformanceMetrics;
+  finalEquity: number;
+  /** 같은 구간을 그냥 들고 있었을 때의 가격 수익률(%) */
+  buyHoldPct: number;
+}
+
+function describeExecuted(executed: ExecutedAction[]): string {
+  return executed
+    .map((e) => {
+      if (e.kind === 'BUY') return `전략 매수 ${e.qty} BTC`;
+      if (e.kind === 'SELL_ALL') return `전략 매도 ${e.qty} BTC`;
+      return '손절·익절 설정';
+    })
+    .join(' · ');
+}
+
 export interface SimState {
   candles: Candle[];
   /** 현재 리플레이 봉 인덱스. 이 봉까지만 화면에 보여줍니다. */
@@ -49,6 +78,10 @@ export interface SimState {
   playing: boolean;
   speedIndex: number;
   notice: Notice | null;
+  /** 선택한 전략 id. null이면 수동 매매만 합니다. */
+  strategyId: string | null;
+  strategyParams: Record<string, number>;
+  backtest: BacktestView | null;
 
   step: () => void;
   togglePlay: () => void;
@@ -58,6 +91,9 @@ export interface SimState {
   submitLimit: (side: Side, price: number, qty: number) => void;
   cancelPending: (orderId: number) => void;
   protect: (stop: number | null, take: number | null) => void;
+  selectStrategy: (id: string | null) => void;
+  setStrategyParam: (key: string, value: number) => void;
+  backtestAll: () => void;
 }
 
 function freshReplay() {
@@ -69,6 +105,9 @@ function freshReplay() {
     playing: false,
     speedIndex: 0,
     notice: null,
+    strategyId: null as string | null,
+    strategyParams: {} as Record<string, number>,
+    backtest: null as BacktestView | null,
   };
 }
 
@@ -97,15 +136,30 @@ export const useSimStore = create<SimState>()((set, get) => {
       }
       const idx = s.idx + 1;
       const candle = s.candles[idx];
-      const { account, rejections } = advance(s.account, candle, idx);
+      const advanced = advance(s.account, candle, idx);
+      let account = advanced.account;
+      let notice: Notice | null =
+        advanced.rejections.length > 0
+          ? { text: advanced.rejections.map((r) => REASON_TEXT[r.reason]).join(' '), tone: 'warn' }
+          : s.notice;
+
+      // 보호·지정가 판정이 끝난 뒤에 전략이 현재 봉까지의 데이터로 판단합니다.
+      if (s.strategyId) {
+        const strategy = createStrategy(s.strategyId, s.strategyParams);
+        const ran = runStrategyBar(account, strategy, s.candles, idx);
+        account = ran.account;
+        if (ran.executed.length > 0) {
+          notice = { text: describeExecuted(ran.executed), tone: 'ok' };
+        } else if (ran.rejections.length > 0) {
+          notice = { text: `전략 주문 실패: ${REASON_TEXT[ran.rejections[0]]}`, tone: 'warn' };
+        }
+      }
+
       set({
         idx,
         account,
         equityHistory: [...s.equityHistory, equity(account, candle.c)],
-        notice:
-          rejections.length > 0
-            ? { text: rejections.map((r) => REASON_TEXT[r.reason]).join(' '), tone: 'warn' }
-            : s.notice,
+        notice,
       });
     },
 
@@ -149,6 +203,47 @@ export const useSimStore = create<SimState>()((set, get) => {
         return;
       }
       set({ account: result.value, notice: { text: '손절·익절을 설정했습니다.', tone: 'ok' } });
+    },
+
+    selectStrategy: (id) => {
+      if (id === null) {
+        set({ strategyId: null, strategyParams: {}, backtest: null });
+        return;
+      }
+      const def = findStrategy(id);
+      if (!def) {
+        set({ notice: { text: '알 수 없는 전략입니다.', tone: 'error' } });
+        return;
+      }
+      set({ strategyId: id, strategyParams: defaultParams(def), backtest: null });
+    },
+
+    setStrategyParam: (key, value) => {
+      const s = get();
+      if (!s.strategyId) return;
+      set({ strategyParams: { ...s.strategyParams, [key]: value }, backtest: null });
+    },
+
+    backtestAll: () => {
+      const s = get();
+      const def = s.strategyId ? findStrategy(s.strategyId) : undefined;
+      if (!s.strategyId || !def) {
+        set({ notice: { text: '먼저 전략을 선택하세요.', tone: 'error' } });
+        return;
+      }
+      const endIdx = s.candles.length - 1;
+      const strategy = createStrategy(s.strategyId, s.strategyParams);
+      const result = runBacktest(s.candles, strategy, { startIdx: INITIAL_IDX, endIdx, initialCash: START_CASH });
+      set({
+        backtest: {
+          strategyName: def.name,
+          startIdx: INITIAL_IDX,
+          endIdx,
+          metrics: result.metrics,
+          finalEquity: result.equityHistory[result.equityHistory.length - 1],
+          buyHoldPct: buyAndHoldPct(s.candles, INITIAL_IDX, endIdx),
+        },
+      });
     },
   };
 });

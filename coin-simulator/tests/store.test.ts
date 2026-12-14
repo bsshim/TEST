@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { equity } from '../src/engine';
+import { createStrategy, equity, runBacktest } from '../src/engine';
 import { INITIAL_IDX, START_CASH, useSimStore, visibleCandles } from '../src/store/simulator';
 
 const get = () => useSimStore.getState();
@@ -75,5 +75,45 @@ describe('주문 연결', () => {
     const id = get().account.pending[0].id;
     get().cancelPending(id);
     expect(get().account.pending).toHaveLength(0);
+  });
+});
+
+describe('전략 실행 (스토어)', () => {
+  beforeEach(() => useSimStore.getState().reset());
+
+  it('라이브 전략 진행은 같은 구간의 백테스트와 같은 체결을 만든다', () => {
+    const st = useSimStore.getState();
+    st.selectStrategy('sma-cross');
+    st.setStrategyParam('fast', 5);
+    st.setStrategyParam('slow', 12);
+    const N = 200;
+    for (let i = 0; i < N; i++) useSimStore.getState().step();
+    const live = useSimStore.getState();
+    const bt = runBacktest(
+      live.candles,
+      createStrategy('sma-cross', live.strategyParams),
+      { startIdx: INITIAL_IDX, endIdx: live.idx, initialCash: START_CASH },
+    );
+    expect(live.account.fills).toEqual(bt.account.fills);
+    expect(live.equityHistory).toEqual(bt.equityHistory);
+  });
+
+  it('전략 선택·해제와 reset이 상태를 정리한다', () => {
+    const st = useSimStore.getState();
+    st.selectStrategy('rsi-reversion');
+    expect(useSimStore.getState().strategyParams.period).toBe(14);
+    useSimStore.getState().backtestAll();
+    expect(useSimStore.getState().backtest).not.toBeNull();
+    useSimStore.getState().setStrategyParam('period', 10);
+    expect(useSimStore.getState().backtest).toBeNull();
+    useSimStore.getState().backtestAll();
+    useSimStore.getState().reset();
+    expect(useSimStore.getState().strategyId).toBeNull();
+    expect(useSimStore.getState().backtest).toBeNull();
+  });
+
+  it('전략 없이 백테스트하면 오류 안내를 낸다', () => {
+    useSimStore.getState().backtestAll();
+    expect(useSimStore.getState().notice?.tone).toBe('error');
   });
 });

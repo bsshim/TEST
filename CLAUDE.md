@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 현재 상태
 
-- 저장소 루트의 명세와 문서 외에, `coin-simulator/`에 Next.js 앱 골격과 체결 엔진(`src/engine/`) 및 단위 테스트가 있습니다. UI와 리플레이 화면은 아직 없습니다.
+- 저장소 루트의 명세와 문서 외에, `coin-simulator/`에 Next.js 앱 골격과 체결 엔진(`src/engine/`) 및 단위 테스트가 있습니다. 대시보드 UI(리플레이, 주문, 지표, 전략 실행)가 구현되어 있습니다. Playwright E2E와 IndexedDB 저장은 아직 없습니다.
 - 쇼핑몰 프로젝트에는 아직 빌드, 린트, 테스트 도구와 소스 코드가 없습니다.
 - Cursor, Copilot, Codex, Gemini 설정 파일은 없습니다.
 
@@ -61,3 +61,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `indicators.ts`: `sma`, `ema`, `rsi`. 인덱스 i의 값은 `values[0..i]`만 사용하므로(미래 데이터 차단), 리플레이 시점까지의 종가만 넘기세요. 계산 전 구간은 `null`입니다.
 - `metrics.ts`: `summarize`가 총수익률, 최대 낙폭, 승률, 손익비를 계산합니다. 포지션을 열어 전량 청산할 때까지를 한 거래로 셉니다.
 - 모든 함수는 계좌를 바꾸지 않고 새 객체를 반환합니다. 엔진에는 React나 브라우저 API를 쓰지 않습니다.
+- `strategy.ts`: 전략 타입(`onBar` → `BUY`/`SELL_ALL`/`PROTECT` 액션), `applyActions`, `runStrategyBar`, `runBacktest`, `buyAndHoldPct`. 전략은 `candles[0..idx]`만 받습니다(러너가 잘라서 전달).
+- `strategies.ts`: 내장 전략(`sma-cross`, `rsi-reversion`)과 파라미터 정의(`ParamSpec`). 전략 주문은 현재 봉 종가에 시장가로 체결합니다.
+- 봉마다 실행 순서는 라이브 리플레이와 백테스트 모두 `advance`(보호 주문 → 지정가) → 전략 `onBar`입니다. 백테스트는 전체 구간(미래 봉 포함)을 계산하므로 리플레이 화면과 분리해 표시합니다.

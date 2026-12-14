@@ -6,6 +6,7 @@ import { AccountPanel } from './AccountPanel';
 import { EquityChart } from './EquityChart';
 import { MetricsPanel } from './MetricsPanel';
 import { OrderPanel } from './OrderPanel';
+import { StrategyPanel } from './StrategyPanel';
 import { PriceChart } from './PriceChart';
 import { fmtKrw, fmtTime, toneClass, fmtSigned } from './format';
 
@@ -88,6 +89,10 @@ export function Dashboard() {
           <section className="card">
             <h2 className="card-title">주문</h2>
             <OrderPanel />
+          </section>
+          <section className="card">
+            <h2 className="card-title">전략 실행</h2>
+            <StrategyPanel />
           </section>
         </aside>
 
