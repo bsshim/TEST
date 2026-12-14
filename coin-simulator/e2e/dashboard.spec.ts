@@ -98,3 +98,57 @@ test.describe('전략 실행', () => {
     await expect(barText(page)).toHaveText('61 / 300 봉');
   });
 });
+
+test.describe('저장과 복원', () => {
+  test('새로고침해도 진행 위치·체결·전략 선택이 유지되고, 초기화하면 사라진다', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/');
+    const order = page.locator('section', { hasText: '주문' }).first();
+    await order.getByRole('spinbutton').first().fill('0.01');
+    await order.getByRole('button', { name: '매수 주문' }).click();
+    await page.getByLabel('전략 선택').selectOption('rsi-reversion');
+    const step = page.getByRole('button', { name: '⏭ 한 봉' });
+    for (let i = 0; i < 5; i++) await step.click();
+    await expect(barText(page)).toHaveText('66 / 300 봉');
+
+    await page.waitForTimeout(600); // 자동 저장(300ms 지연) 대기
+    await page.reload();
+
+    await expect(barText(page)).toHaveText('66 / 300 봉');
+    await expect(page.getByText('이전 진행 상황을 불러왔습니다.')).toBeVisible();
+    await expect(page.getByLabel('전략 선택')).toHaveValue('rsi-reversion');
+    await expect(page.getByText(/0\.0100/).first()).toBeVisible();
+
+    await page.getByRole('button', { name: '초기화' }).click();
+    await page.waitForTimeout(600);
+    await page.reload();
+    await expect(barText(page)).toHaveText('61 / 300 봉');
+    await expect(page.getByLabel('전략 선택')).toHaveValue('');
+    expect(errors).toEqual([]);
+  });
+
+  test('손상된 저장본은 무시하고 새 세션으로 시작한다', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/');
+    // 앱이 먼저 DB를 만들도록 한 번 저장시킨 뒤 값을 망가뜨린다.
+    await page.getByRole('button', { name: '⏭ 한 봉' }).click();
+    await page.waitForTimeout(600);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const open = indexedDB.open('coin-simulator');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const db = open.result;
+            const tx = db.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put({ key: 'session', value: { version: 1, idx: 9999, broken: true } });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+    );
+    await page.reload();
+    await expect(barText(page)).toHaveText('61 / 300 봉');
+    expect(errors).toEqual([]);
+  });
+});

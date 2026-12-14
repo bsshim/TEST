@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 현재 상태
 
-- 저장소 루트의 명세와 문서 외에, `coin-simulator/`에 Next.js 앱 골격과 체결 엔진(`src/engine/`) 및 단위 테스트가 있습니다. 대시보드 UI(리플레이, 주문, 지표, 전략 실행)가 구현되어 있습니다. IndexedDB 저장은 아직 없습니다.
+- 저장소 루트의 명세와 문서 외에, `coin-simulator/`에 Next.js 앱 골격과 체결 엔진(`src/engine/`) 및 단위 테스트가 있습니다. 대시보드 UI(리플레이, 주문, 지표, 전략 실행)가 구현되어 있습니다. 진행 상황은 IndexedDB(Dexie)에 자동 저장·복원됩니다.
 - 쇼핑몰 프로젝트에는 아직 빌드, 린트, 테스트 도구와 소스 코드가 없습니다.
 - Cursor, Copilot, Codex, Gemini 설정 파일은 없습니다.
 
@@ -64,3 +64,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `strategy.ts`: 전략 타입(`onBar` → `BUY`/`SELL_ALL`/`PROTECT` 액션), `applyActions`, `runStrategyBar`, `runBacktest`, `buyAndHoldPct`. 전략은 `candles[0..idx]`만 받습니다(러너가 잘라서 전달).
 - `strategies.ts`: 내장 전략(`sma-cross`, `rsi-reversion`)과 파라미터 정의(`ParamSpec`). 전략 주문은 현재 봉 종가에 시장가로 체결합니다.
 - 봉마다 실행 순서는 라이브 리플레이와 백테스트 모두 `advance`(보호 주문 → 지정가) → 전략 `onBar`입니다. 백테스트는 전체 구간(미래 봉 포함)을 계산하므로 리플레이 화면과 분리해 표시합니다.
+
+## 저장 (`coin-simulator/src/persistence/`)
+
+- `snapshot.ts`: 저장 형식(`Snapshot`, 버전 1)과 `validateSnapshot`. 저장본은 읽을 때마다 검증하고, 어긋나면 버리고 새 세션으로 시작합니다. 형식을 바꾸면 `SNAPSHOT_VERSION`을 올리세요.
+- `db.ts`: Dexie `coin-simulator` DB의 `kv` 테이블에 키 `session` 하나로 저장합니다. IndexedDB를 못 쓰는 환경에서는 오류를 삼킵니다.
+- `sync.ts`: `startPersistence()`가 시작 시 복원하고, 변경을 300ms 디바운스로 저장합니다(숨김·pagehide 때 즉시 저장). 대시보드에서만 호출합니다.
+- 저장 대상은 진행 위치, 계좌, 자산 곡선, 속도, 전략 선택·파라미터입니다. 봉 데이터는 시드로 다시 만들므로 저장하지 않고, 재생 여부·안내·백테스트 결과도 저장하지 않습니다.
+- 봉 생성 로직(시드·개수)을 바꾸면 기존 저장본이 맞지 않으니 `SNAPSHOT_VERSION`도 함께 올립니다.

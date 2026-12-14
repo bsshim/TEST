@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { startPersistence } from '@/persistence/sync';
 import { SPEEDS, useSimStore } from '@/store/simulator';
 import { AccountPanel } from './AccountPanel';
 import { EquityChart } from './EquityChart';
@@ -22,6 +23,9 @@ export function Dashboard() {
   const step = useSimStore((s) => s.step);
   const cycleSpeed = useSimStore((s) => s.cycleSpeed);
   const reset = useSimStore((s) => s.reset);
+
+  // 저장된 세션 복원과 자동 저장 (브라우저에서만 실행)
+  useEffect(() => startPersistence(), []);
 
   // 재생 타이머는 화면 컴포넌트가 맡고, 스토어는 상태만 바꿉니다.
   useEffect(() => {

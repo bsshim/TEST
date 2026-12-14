@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { generateCandles } from '@/data/candles';
+import type { Snapshot } from '@/persistence/snapshot';
 import {
   advance,
   buyAndHoldPct,
@@ -94,6 +95,8 @@ export interface SimState {
   selectStrategy: (id: string | null) => void;
   setStrategyParam: (key: string, value: number) => void;
   backtestAll: () => void;
+  /** 저장된 세션을 복원합니다. 검증을 통과한 스냅샷만 넘겨야 합니다. */
+  hydrate: (snap: Snapshot) => void;
 }
 
 function freshReplay() {
@@ -223,6 +226,19 @@ export const useSimStore = create<SimState>()((set, get) => {
       if (!s.strategyId) return;
       set({ strategyParams: { ...s.strategyParams, [key]: value }, backtest: null });
     },
+
+    hydrate: (snap) =>
+      set({
+        idx: snap.idx,
+        account: snap.account,
+        equityHistory: snap.equityHistory,
+        speedIndex: snap.speedIndex,
+        strategyId: snap.strategyId,
+        strategyParams: snap.strategyParams,
+        playing: false,
+        backtest: null,
+        notice: { text: '이전 진행 상황을 불러왔습니다.', tone: 'ok' },
+      }),
 
     backtestAll: () => {
       const s = get();
